@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Informasi Negara</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 300px;
+        }
+        input {
+            width: 90%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            width: 96%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 20px;
+            text-align: left;
+        }
+        #result img {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Cari Data Negara</h2>
+        <input type="text" id="countryInput" placeholder="Masukkan nama negara...">
+        <button onclick="fetchCountryData()">Cari</button>
+        
+        <div id="result">
+            </div>
+    </div>
+
+    <script>
+        function fetchCountryData() {
+            const countryName = document.getElementById('countryInput').value;
+            const resultDiv = document.getElementById('result');
+
+            if (countryName === "") {
+                resultDiv.innerHTML = "<p style='color: red; text-align: center;'>Nama negara tidak boleh kosong!</p>";
+                return;
+            }
+
+            resultDiv.innerHTML = "<p style='text-align: center;'>Mencari data...</p>";
+
+            // Mengambil data dari Public API
+            fetch(`https://restcountries.com/v3.1/name/${countryName}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Negara tidak ditemukan");
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const country = data[0]; // Mengambil hasil pertama dari array JSON
+                    
+                    // Menampilkan data ke HTML secara dinamis
+                    resultDiv.innerHTML = `
+                        <img src="${country.flags.svg}" alt="Bendera ${country.name.common}">
+                        <p><strong>Nama:</strong> ${country.name.common}</p>
+                        <p><strong>Ibu Kota:</strong> ${country.capital ? country.capital[0] : 'Tidak ada'}</p>
+                        <p><strong>Populasi:</strong> ${country.population.toLocaleString('id-ID')} jiwa</p>
+                        <p><strong>Wilayah:</strong> ${country.region}</p>
+                    `;
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = `<p style='color: red; text-align: center;'>${error.message}</p>`;
+                });
+        }
+    </script>
+
+</body>
+</html>
